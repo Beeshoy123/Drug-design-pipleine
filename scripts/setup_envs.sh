@@ -18,6 +18,7 @@ uv pip install --python "$ROOT/.venv-reinvent/bin/python" "$ROOT/tools/REINVENT4
 echo "==> AiZynthFinder environment (.venv-aizynth, Python 3.12)"
 uv venv "$ROOT/.venv-aizynth" --python 3.12
 uv pip install --python "$ROOT/.venv-aizynth/bin/python" "$ROOT/tools/aizynthfinder"
+uv pip install --python "$ROOT/.venv-aizynth/bin/python" "pyarrow<21"
 "$ROOT/.venv-aizynth/bin/aizynthcli" --help >/dev/null && echo "aizynthcli OK"
 
 echo "==> Web app deps (into .venv-reinvent, shares RDKit)"
