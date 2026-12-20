@@ -1,0 +1,36 @@
+# Publishes the front end to GitHub Pages. Pages cannot run FastAPI, so the site
+# loads in "Recorded runs" mode and replays site/snapshot.json (real saved runs,
+# exported with scripts/export_snapshot.py). The live app is unchanged: run it locally.
+name: Deploy site
+on:
+  push:
+    branches: [main]
+    paths: ["app/templates/index.html", "site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          mkdir _site
+          cp app/templates/index.html _site/index.html
+          if [ -f site/snapshot.json ]; then cp site/snapshot.json _site/snapshot.json; fi
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

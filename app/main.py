@@ -8,6 +8,7 @@ Step 4: AiZynthFinder buildability checks.
 
 from __future__ import annotations
 
+import json
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -76,6 +77,18 @@ def _props(mol: Chem.Mol) -> dict:
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
     return HTMLResponse((TEMPLATES / "index.html").read_text())
+
+
+@app.get("/snapshot.json")
+def snapshot() -> JSONResponse:
+    """Recorded runs for the UI's "Recorded runs" mode (made by scripts/export_snapshot.py).
+
+    Additive: no existing endpoint changes. 404 until a snapshot has been exported.
+    """
+    path = TEMPLATES.parent.parent / "site" / "snapshot.json"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="No snapshot exported yet")
+    return JSONResponse(json.loads(path.read_text()))
 
 
 @app.get("/api/molecule")

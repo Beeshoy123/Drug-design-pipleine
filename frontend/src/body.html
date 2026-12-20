@@ -1,0 +1,175 @@
+<a class="skip" href="#main">Skip to content</a>
+<div id="fixture-bar" hidden role="status"><span>Test data: this is not a real run</span></div>
+
+<header class="top" id="top">
+  <a class="brand" href="#/" aria-label="Drug-design pipeline, home">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <rect x="3" y="2" width="24" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="3" y1="22" x2="27" y2="22" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/>
+      <line x1="3" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="9" cy="17" r="2.6" fill="currentColor"/>
+      <circle cx="15" cy="12" r="2.6" fill="#33CC66"/>
+      <circle cx="21" cy="15" r="2.6" fill="#4D80F2"/>
+    </svg>
+    <span class="brand-name">Drug-design pipeline</span>
+  </a>
+  <nav class="seg" aria-label="Pages" id="nav">
+    <a href="#/" id="nav-lab" aria-current="page">Lab</a>
+    <a href="#/methods" id="nav-methods">Methods</a>
+  </nav>
+  <span class="grow"></span>
+  <span class="pill" id="mode-pill" role="status"></span>
+  <button class="ibtn" id="eli5-btn" type="button" aria-pressed="false" title="Explain like I'm 5">ELI5</button>
+  <button class="ibtn" id="theme-btn" type="button" aria-label="Switch colour theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
+  </button>
+</header>
+
+<main id="main" class="app">
+  <!-- ═════════ LAB ═════════ -->
+  <div id="view-lab" class="lab">
+    <aside class="rail" aria-label="Reference molecule and run settings">
+      <section class="sec" id="intro">
+        <h1 data-t="h1"></h1>
+        <p class="lede measure" data-t="lede"></p>
+      </section>
+
+      <section class="sec" aria-labelledby="ref-h">
+        <h2 id="ref-h">1 · Reference molecule</h2>
+        <div class="seg block" role="radiogroup" aria-label="Data source" id="src-seg" style="margin:10px 0 12px"></div>
+        <label class="field-label" for="ref-input" id="ref-label">SMILES or drug name</label>
+        <div class="input-wrap">
+          <input id="ref-input" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. CC(=O)OC1=CC=CC=C1C(=O)O or sorafenib" aria-describedby="ref-status"/>
+          <button class="input-clear" id="ref-clear" type="button" aria-label="Clear" hidden>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg>
+          </button>
+        </div>
+        <div class="chips" id="examples" style="margin-top:10px" aria-label="Example molecules"></div>
+        <div id="ref-status" class="hint" style="margin-top:8px;min-height:20px" role="status" aria-live="polite"></div>
+        <div id="ref-preview"></div>
+      </section>
+
+      <section class="sec" aria-labelledby="run-h">
+        <h2 id="run-h">2 · Invent and check</h2>
+        <div id="run-panel"></div>
+      </section>
+    </aside>
+
+    <div class="stage-col" id="stage-col">
+      <div id="source-banner"></div>
+      <section aria-label="Pipeline progress" id="plate-sec"></section>
+      <div id="statusbar" class="statusbar" role="status" aria-live="polite"></div>
+      <section id="hero" aria-label="Best current candidate" aria-live="polite"></section>
+      <section id="list" class="list" aria-label="Ranked candidates"></section>
+      <section id="recorded" aria-label="Recorded steering result"></section>
+      <div id="report-bar" class="report-bar" hidden></div>
+    </div>
+  </div>
+
+  <!-- ═════════ METHODS ═════════ -->
+  <div id="view-methods" class="methods" hidden>
+    <section>
+      <h1 data-t="m_h1"></h1>
+      <p class="measure" data-t="m_lede"></p>
+    </section>
+
+    <section aria-labelledby="m-weights">
+      <h2 id="m-weights">The four terms and their weights</h2>
+      <p class="measure small muted">Every term lives in [0, 1]. Weights are fixed in <code>app/scoring.py</code> (<code>WEIGHTS</code>).</p>
+      <table class="tbl">
+        <thead><tr><th>Term</th><th class="num">Weight</th><th>What it measures</th></tr></thead>
+        <tbody id="m-weight-rows"></tbody>
+      </table>
+      <div class="formula" aria-label="Score formula">score = pattern^0.35 × 3D^0.25 × QED^0.25 × Lipinski^0.15</div>
+      <p class="measure" data-t="m_geo_rule"></p>
+      <p class="measure small muted">Each term is floored at 0.000001 before the power is taken, so a zero never crashes the product. When the 3D term was not computed, it is left out. It is not counted as 0, and the other weights are not rescaled, so that score is not directly comparable with a four-term score.</p>
+    </section>
+
+    <section aria-labelledby="m-play">
+      <h2 id="m-play">Why one weak term hurts so much</h2>
+      <p class="measure" data-t="m_play"></p>
+      <div class="play" id="playground"></div>
+      <p class="hint" style="margin-top:8px">Playground: you set the four values. These are not results from a run.</p>
+    </section>
+
+    <section aria-labelledby="m-lip">
+      <h2 id="m-lip">The Lipinski term</h2>
+      <p class="measure">Lipinski term = 1.0 minus 0.34 per violation, never below 0. A violation is any one of:</p>
+      <ul class="limits"><li>molecular weight above 500</li><li>LogP above 5</li><li>more than 5 H-bond donors</li><li>more than 10 H-bond acceptors</li></ul>
+      <table class="tbl" id="m-lip-table"></table>
+      <p class="measure small muted">It is a graded penalty rather than a hard cut-off, so one slip is forgivable and several are not. A hard Rule-of-5 filter can throw away good compounds.</p>
+    </section>
+
+    <section aria-labelledby="m-fam">
+      <h2 id="m-fam">Pharmacophore families (the colour language)</h2>
+      <p class="measure">These six colours mean the same thing everywhere on this site. Status is never shown with colour. It uses shape instead (filled, dashed, crossed). The patterns are the SMARTS strings used in <code>app/pharmacophore.py</code>.</p>
+      <div id="m-fam-rows" style="margin-top:8px"></div>
+      <p class="measure small muted" style="margin-top:10px">These are pragmatic approximations, not production rules. An atom that belongs to two families is drawn in the colour of the first family in this list.</p>
+    </section>
+
+    <section aria-labelledby="m-geo">
+      <h2 id="m-geo">The 3D geometry match</h2>
+      <p class="measure" data-t="m_geo"></p>
+      <div id="m-geo-chart" style="max-width:420px;margin-top:10px"></div>
+      <p class="measure small muted">One conformer per molecule is embedded (ETKDG, then a quick MMFF relax), so distances carry about 1 Å of noise even between perfect matches. That is why the credit is a smooth curve and not a hard cut-off. The 3D term is computed only for the top 24 candidates. Everything else shows "not computed", never 0.</p>
+    </section>
+
+    <section aria-labelledby="m-build">
+      <h2 id="m-build">Can it be made?</h2>
+      <p class="measure" data-t="m_build"></p>
+      <ul class="limits" style="margin-top:10px">
+        <li>Only the top 5 candidates are checked in the full pipeline. The others say <b>not checked</b>. That is not the same as failed.</li>
+        <li>The stock list is a light 11 MB "buyable?" filter (molbloom, ZINC-based), not the full ZINC catalogue. "In stock" means "passes that filter".</li>
+        <li>Each search runs for about 8 seconds. "No route found" means no route was found in that time, not proof that none exists.</li>
+        <li>A check that could not run at all (a timeout, a worker error) is shown as <b>check error</b> and is never counted as a winner.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="m-rl">
+      <h2 id="m-rl">Plain vs RL-steered generation</h2>
+      <p class="measure" data-t="m_rl"></p>
+      <table class="tbl">
+        <tbody>
+          <tr><td>Plain</td><td>REINVENT4 samples from its prior, then every molecule is scored afterwards. About 10 seconds for 100 molecules.</td></tr>
+          <tr><td>RL-steered</td><td>REINVENT4 <code>staged_learning</code> fine-tunes the generator while it runs, using the pattern match as its reward. Default 30 steps × batch 64, about 2.5 minutes on one CPU core (about 30 s start-up plus about 4 s per step).</td></tr>
+          <tr><td>Limit</td><td>The backend accepts at most 45 steps. 200 steps would take about 14 minutes and is refused.</td></tr>
+          <tr><td>3D term</td><td>RL candidates are ranked on three terms. The 3D term is not computed in this mode.</td></tr>
+        </tbody>
+      </table>
+      <p class="measure small muted">30 steps visibly steers the generator but is not a converged RL run.</p>
+    </section>
+
+    <section aria-labelledby="m-limits">
+      <h2 id="m-limits">Honest limits</h2>
+      <ul class="limits">
+        <li>The features are simple 2D pattern matches, <b>pragmatic approximations, not production rules</b>.</li>
+        <li>The pattern term compares feature counts only. It knows nothing about how the features are arranged. The 3D term adds that, but only for the top 24.</li>
+        <li>QED and Lipinski estimate "looks like a medicine". They do not predict that it works.</li>
+        <li>This pipeline proposes ideas. It does not make medicine. Real testing happens in labs, years later.</li>
+        <li>Drug names are looked up on PubChem by the backend, so that needs internet access on the server.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="m-run">
+      <h2 id="m-run">Run it yourself</h2>
+      <p class="measure small muted">Commands from the README. Run them from the repository folder.</p>
+      <div class="cmd"><pre id="cmd1">sh ./scripts/setup_envs.sh</pre><button type="button" data-copy="cmd1" aria-label="Copy command">Copy</button></div>
+      <div class="cmd"><pre id="cmd2">.venv-reinvent/bin/python -m uvicorn main:app --app-dir app \
+    --host 0.0.0.0 --port 8080</pre><button type="button" data-copy="cmd2" aria-label="Copy command">Copy</button></div>
+      <p class="measure small muted">Then open <code>http://localhost:8080</code>. If the REINVENT4 prior is missing:</p>
+      <div class="cmd"><pre id="cmd3">curl -sL -o runs/models/reinvent_pubchem.prior \
+  https://zenodo.org/api/records/20701824/files/reinvent_pubchem.prior/content</pre><button type="button" data-copy="cmd3" aria-label="Copy command">Copy</button></div>
+      <p class="measure small muted">To record real runs for the public demo (this site's Recorded mode), with the app running:</p>
+      <div class="cmd"><pre id="cmd4">python scripts/export_snapshot.py --base http://localhost:8080 --out site/snapshot.json</pre><button type="button" data-copy="cmd4" aria-label="Copy command">Copy</button></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  RDKit · REINVENT4 · AiZynthFinder, all open source. For research exploration only.
+  <a href="https://github.com/Beeshoy123/Drug-design-pipleine">Source on GitHub</a>
+</footer>
+
+<div id="sheet-root"></div>
+<section id="print-report" aria-hidden="true"></section>
+<div id="toast" role="status" aria-live="polite"></div>
